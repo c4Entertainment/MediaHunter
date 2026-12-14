@@ -1,0 +1,1 @@
+The provider picker now shows the same list as Settings › Search providers, including Cloudflare unlock. The Providers filter on search results has "Enable more providers…". While NSFW mode is off, adult-only providers are hidden and other providers don't show adult categories.
