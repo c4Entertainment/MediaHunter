@@ -1,0 +1,1 @@
+Torrent search no longer comes with any search provider enabled. The first time you search, you choose which providers to use, and none is pre-selected. You can change them later in Settings › Search providers.
