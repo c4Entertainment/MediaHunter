@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter.presentation.movie_info
 
+import com.c4entertainment.mediahunter.presentation.torrents.LocalOpenTorrentSearch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,11 +52,12 @@ fun SeasonScreen(
     val show = state.show
     val season = state.season
     val context = LocalContext.current
+    val openTorrentSearch = LocalOpenTorrentSearch.current
     val list = rememberLazyListState()
     val posterPath = season?.posterPath ?: show?.posterPath
     val seed = rememberSeedColor(posterPath?.let { TmdbImage.url(TmdbImage.GRID_POSTER, it) })
     val title = stringResource(R.string.season_title, viewModel.seasonNumber)
-    val findTorrents: (() -> Unit)? = show?.let { { context.searchTorrents(it, viewModel.seasonNumber) } }
+    val findTorrents: (() -> Unit)? = show?.let { { openTorrentSearch(context.torrentSearchIntent(it, viewModel.seasonNumber)) } }
 
     DetailPageFrame(
         title = title,
@@ -111,7 +113,7 @@ fun SeasonScreen(
                             item(key = "episodesTitle") { DetailSectionTitle(stringResource(R.string.details_episodes)) }
                         }
                         items(season.episodes, key = { it.episode }) { episode ->
-                            EpisodeRow(episode) { context.searchTorrents(show, episode.season, episode.episode) }
+                            EpisodeRow(episode) { openTorrentSearch(context.torrentSearchIntent(show, episode.season, episode.episode)) }
                         }
                     }
                 }

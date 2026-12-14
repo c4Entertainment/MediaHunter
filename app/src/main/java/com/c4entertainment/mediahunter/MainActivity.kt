@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter
 
+import com.c4entertainment.mediahunter.presentation.torrents.TorrentSearchGate
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -145,6 +146,7 @@ class MainActivity : FragmentActivity() {
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentDestination = navBackStackEntry?.destination?.route
 
+                    TorrentSearchGate {
                     Scaffold(
                         // This Scaffold's insets are zeroed, so lift the snackbar over the navigation bar here.
                         snackbarHost = {
@@ -159,6 +161,7 @@ class MainActivity : FragmentActivity() {
                             navController = navController,
                             paddingValues = it)
 
+                    }
                     }
 
                     // If user is not connected to the internet show a snack bar to inform them.

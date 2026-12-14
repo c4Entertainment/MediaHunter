@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter.presentation.movie_info
 
+import com.c4entertainment.mediahunter.presentation.torrents.LocalOpenTorrentSearch
 import com.c4entertainment.mediahunter.components.MediaggCard
 import android.content.Intent
 import android.net.Uri
@@ -53,12 +54,13 @@ fun MovieDetailsScreen(
     val state = viewModel.state
     val details = state.details
     val context = LocalContext.current
+    val openTorrentSearch = LocalOpenTorrentSearch.current
     val list = rememberLazyListState()
     val seed = rememberSeedColor(details?.posterPath?.let { TmdbImage.url(TmdbImage.GRID_POSTER, it) })
     var showTvTorrentSheet by remember { mutableStateOf(false) }
 
     val findTorrents: (() -> Unit)? = details?.let {
-        { if (it.isTv) showTvTorrentSheet = true else context.searchTorrents(it) }
+        { if (it.isTv) showTvTorrentSheet = true else openTorrentSearch(context.torrentSearchIntent(it)) }
     }
 
     DetailPageFrame(
@@ -97,7 +99,7 @@ fun MovieDetailsScreen(
             latestEpisode = details.lastEpisode,
             onSearch = { season, episode ->
                 showTvTorrentSheet = false
-                context.searchTorrents(details, season, episode)
+                openTorrentSearch(context.torrentSearchIntent(details, season, episode))
             },
             onDismiss = { showTvTorrentSheet = false },
         )
@@ -118,6 +120,7 @@ private fun DetailsList(
     openSeason: (tvId: Int, season: Int) -> Unit,
 ) {
     val context = LocalContext.current
+    val openTorrentSearch = LocalOpenTorrentSearch.current
     val refreshState = rememberPullToRefreshState()
     val barRoom = detailBarRoom()
     val facts = buildList {
@@ -175,7 +178,7 @@ private fun DetailsList(
                     itemKey = { "${it.season}-${it.episode}" },
                 ) { episode ->
                     EpisodeCard(episode, fallbackImage = details.backdropPath) {
-                        context.searchTorrents(details, episode.season, episode.episode)
+                        openTorrentSearch(context.torrentSearchIntent(details, episode.season, episode.episode))
                     }
                 }
                 detailRow(

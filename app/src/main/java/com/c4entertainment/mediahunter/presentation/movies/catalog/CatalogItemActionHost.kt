@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter.presentation.movies.catalog
 
+import com.c4entertainment.mediahunter.presentation.torrents.LocalOpenTorrentSearch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ fun CatalogItemActionHost(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val openTorrentSearch = LocalOpenTorrentSearch.current
     // Anime opens an episode picker; the search then targets that exact episode.
     var animeSheetItem by remember { mutableStateOf<CatalogItem?>(null) }
     // Artists open a sheet with their discography and albums.
@@ -43,7 +45,7 @@ fun CatalogItemActionHost(
             item.artist != null -> artistSheetItem = item
             // Only sections with downloader apps get the choice.
             ExternalApps.forSection(section).isNotEmpty() -> musicSheetItem = section to item
-            else -> context.startActivity(
+            else -> openTorrentSearch(
                 TorrentSearch.searchIntent(
                     context,
                     torrentQuery(item.searchTerms),
@@ -60,7 +62,7 @@ fun CatalogItemActionHost(
             telegramBot = telegramBot,
             onSearchTorrents = {
                 musicSheetItem = null
-                context.startActivity(
+                openTorrentSearch(
                     TorrentSearch.searchIntent(
                         context,
                         torrentQuery(musicItem.searchTerms),
@@ -84,7 +86,7 @@ fun CatalogItemActionHost(
                     // Without a Kitsu ID, Torrentio is skipped but the other
                     // providers still search and get filtered.
                     val kitsuId = resolveKitsuId(sheetAnime.aniListId)
-                    context.startActivity(
+                    openTorrentSearch(
                         TorrentSearch.searchIntent(
                             context,
                             query,
@@ -107,7 +109,7 @@ fun CatalogItemActionHost(
             loadAlbums = { loadArtistAlbums(sheetArtist) },
             onSearch = { query ->
                 artistSheetItem = null
-                context.startActivity(
+                openTorrentSearch(
                     TorrentSearch.searchIntent(context, torrentQuery(query), Category.Music)
                 )
             },

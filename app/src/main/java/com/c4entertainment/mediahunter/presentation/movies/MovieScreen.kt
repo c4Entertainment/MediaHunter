@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter.presentation.movies
 
+import com.c4entertainment.mediahunter.presentation.torrents.LocalOpenTorrentSearch
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -108,6 +109,7 @@ fun MovieScreen(
 ) {
 
     val context = LocalContext.current
+    val openTorrentSearch = LocalOpenTorrentSearch.current
     val snackbarHostState = remember { SnackbarHostState() }
     val refreshFailed = stringResource(R.string.state_refresh_failed)
     val retryLabel = stringResource(R.string.state_retry)
@@ -142,7 +144,7 @@ fun MovieScreen(
             }, onSettingsClicked = {
                 navigate(Screen.SettingsScreen.route)
             }, onTorrentSearchClicked = {
-                context.startActivity(TorrentSearch.homeIntent(context))
+                openTorrentSearch(TorrentSearch.homeIntent(context))
             }, onSearchClicked = {
                 // Search opens on whatever Home is showing.
                 navigate(Screen.SearchScreen.createRoute(SearchSection.forHome(selectedSection, movieTV)))

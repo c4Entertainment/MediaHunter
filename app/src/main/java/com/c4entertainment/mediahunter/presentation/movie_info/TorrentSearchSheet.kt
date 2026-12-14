@@ -1,5 +1,6 @@
 package com.c4entertainment.mediahunter.presentation.movie_info
 
+import android.content.Intent
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import com.c4entertainment.mediahunter.R
@@ -51,11 +52,11 @@ private fun seasonTag(season: Int) = "S%02d".format(season)
 private fun episodeTag(season: Int, episode: Int) = "S%02dE%02d".format(season, episode)
 
 /**
- * Opens TorrentSearch for a movie or a whole show, or for one season ([episode] null) or one
+ * Builds the TorrentSearch intent for a movie or a whole show, or for one season ([episode] null) or one
  * episode of it. The target lets TorrentSearch look up by IMDb ID and hide releases of other
  * titles, years or episodes.
  */
-fun Context.searchTorrents(details: TitleDetails, season: Int? = null, episode: Int? = null) {
+fun Context.torrentSearchIntent(details: TitleDetails, season: Int? = null, episode: Int? = null): Intent {
     val query = when {
         !details.isTv -> torrentQuery(details.title, details.releaseDate.take(4))
         season == null -> torrentQuery(details.title)
@@ -71,7 +72,7 @@ fun Context.searchTorrents(details: TitleDetails, season: Int? = null, episode: 
         season = season,
         episode = episode,
     )
-    startActivity(TorrentSearch.searchIntent(this, query, target = target))
+    return TorrentSearch.searchIntent(this, query, target = target)
 }
 
 /** Lets the user search torrents for a whole show, one season, or one episode. */
